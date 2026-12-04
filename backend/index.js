@@ -21,4 +21,9 @@ app.use((req, res, next) => {
 app.use('/api', healthRoute);
 app.use('/api/properties', propertiesRoute);
 
-app.listen(5000, () => console.info('Server running on port 5000'));
+// only listen when run directly (npm start); tests import the app and drive it with supertest
+if (require.main === module) {
+    app.listen(5000, () => console.info('Server running on port 5000'));
+}
+
+module.exports = app;
