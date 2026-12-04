@@ -1,4 +1,4 @@
-import { formatTime } from '../utils';
+import { formatTime } from '../utils/format';
 
 // Debug challenge fix: remarks are not their own column. They live inside all_data,
 // which the API sends as a JSON *string*, so it has to be parsed here first.

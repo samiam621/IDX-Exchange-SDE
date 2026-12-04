@@ -1,4 +1,4 @@
-// Small helpers shared by the card and the detail page
+// Formatting helpers shared by the card, detail page and open houses
 
 // L_Photos is usually a JSON array string, but some rows are '' / null / bad JSON.
 // Always returns an array of photo URLs (empty if anything is wrong).

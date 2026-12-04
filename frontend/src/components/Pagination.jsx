@@ -1,4 +1,4 @@
-import { getPageNumbers } from './pageNumbers';
+import { getPageNumbers } from '../utils/pageNumbers';
 
 // Prev / page numbers / Next. Hidden when there is only one page.
 export default function Pagination({ currentPage, totalPages, onPageChange }) {

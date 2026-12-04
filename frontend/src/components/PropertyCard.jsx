@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { formatPrice } from '../utils';
+import { formatPrice } from '../utils/format';
 import PropertyImageCarousel from './PropertyImageCarousel';
 import useFavorites from '../hooks/useFavorites';
 
