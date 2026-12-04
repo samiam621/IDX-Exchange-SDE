@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { parsePhotos } from '../utils';
+import { parsePhotos } from '../utils/format';
 
 // Photo gallery for the detail page: big main image, thumbnail strip, full-screen lightbox
 export default function PropertyImageGallery({ photos: raw, alt }) {

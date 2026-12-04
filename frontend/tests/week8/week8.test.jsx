@@ -6,7 +6,7 @@ import PropertyImageCarousel from '../../src/components/PropertyImageCarousel';
 import PropertyImageGallery from '../../src/components/PropertyImageGallery';
 import PropertyMap from '../../src/components/PropertyMap';
 import OpenHouses from '../../src/components/OpenHouses';
-import { formatTime } from '../../src/utils';
+import { formatTime } from '../../src/utils/format';
 
 afterEach(cleanup);
 
