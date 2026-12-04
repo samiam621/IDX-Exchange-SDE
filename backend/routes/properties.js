@@ -99,8 +99,6 @@ router.get('/', async(req,res)=>{
         `SELECT COUNT(*) AS total FROM rets_property ${where}`, params
         )
 
-        //id  | L_ListingID | L_DisplayId | L_Address  | L_Keyword2 | LM_Dec_3 | LM_Int2_3 | L_SystemPrice |
-        //pulling the rows
         const [rows] = await pool.query(
             `SELECT id, L_Address, L_City, L_State, L_Zip, L_SystemPrice, L_Keyword2, LM_Dec_3, LM_Int2_3, L_Photos
             FROM rets_property
@@ -110,8 +108,6 @@ router.get('/', async(req,res)=>{
             [...params, limit, offset]
         );
 
-            ///api/properties?city=Irvine&minPrice=300000&beds=3&limit=20&offset=0
-            //ex. { "total": 87, "limit": 20, "offset": 0, "results": [...] }
             res.json({ total, limit, offset, "results": rows });
         }catch(err){
             console.error(err);
