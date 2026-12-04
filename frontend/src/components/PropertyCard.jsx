@@ -1,3 +1,4 @@
+import PropTypes from 'prop-types';
 import { useNavigate } from 'react-router-dom';
 import { formatPrice } from '../utils/format';
 import PropertyImageCarousel from './PropertyImageCarousel';
@@ -54,3 +55,20 @@ export default function PropertyCard({ property }) {
     </div>
   );
 }
+
+// Numeric DB columns can arrive as numbers or as strings (e.g. DECIMAL baths "5.0")
+const numberOrString = PropTypes.oneOfType([PropTypes.number, PropTypes.string]);
+
+PropertyCard.propTypes = {
+  property: PropTypes.shape({
+    id: PropTypes.number.isRequired,
+    L_Address: PropTypes.string,
+    L_City: PropTypes.string,
+    L_State: PropTypes.string,
+    L_SystemPrice: numberOrString,
+    L_Keyword2: numberOrString,
+    LM_Dec_3: numberOrString,
+    LM_Int2_3: numberOrString,
+    L_Photos: PropTypes.oneOfType([PropTypes.string, PropTypes.arrayOf(PropTypes.string)]),
+  }).isRequired,
+};
