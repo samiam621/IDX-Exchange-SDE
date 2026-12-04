@@ -1,10 +1,9 @@
 require('dotenv').config();
 
-const { createPool } = require('mysql2');
-//mysql2 is a Node.js library (npm package) that lets your JavaScript code talk to a MySQL database.
-const mysql = require('mysql2/promise');  //promise allows await
+// mysql2/promise: the MySQL driver with async/await support
+const mysql = require('mysql2/promise');
 
-//pool instead of mysql.createConnection() to handle multiple users efficiently
+// a pool reuses connections across concurrent requests instead of opening one per query
 const pool = mysql.createPool({
     host: process.env.DB_HOST,
     port: process.env.DB_PORT,
@@ -13,4 +12,4 @@ const pool = mysql.createPool({
     database: process.env.DB_NAME
 });
 
-module.exports = pool; //so pool can be imported elsewhere
+module.exports = pool;

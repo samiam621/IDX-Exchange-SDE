@@ -8,7 +8,7 @@ router.get('/health', async(req,res)=>{
     try{
         await pool.query("SELECT 1"); //test if we can reach db
         res.json({status: 'ok', db: 'connected'})
-    } catch(err){
+    } catch {
         res.status(500).json({status: 'error', db: 'disconnected'});
     }
 
