@@ -1,7 +1,10 @@
 // Formatting helpers shared by the card, detail page and open houses
 
 // L_Photos is usually a JSON array string, but some rows are '' / null / bad JSON.
-// Always returns an array of photo URLs (empty if anything is wrong).
+// Always returns an array of photo URLs (empty if anything is wrong), so callers can just
+// check .length instead of each repeating a try/catch. JSON.parse(null) returns null and
+// '{"url":..}' parses to an object, which is why the result is re-checked with isArray.
+// Non-string entries are dropped so an <img src> never receives null.
 export function parsePhotos(raw) {
   try {
     const photos = Array.isArray(raw) ? raw : JSON.parse(raw); // may already be parsed

@@ -30,6 +30,7 @@ export default function ListingsPage() {
   // one string per distinct query; loading = no answer yet for the CURRENT query
   // split "L_SystemPrice:desc" into sortBy + sortOrder for the API (default sends neither)
   const [sortBy, sortOrder] = sort.split(':');
+  // pages are 1-based in the UI but the API takes an offset: page 3 at 20/page skips 40 rows
   const key = JSON.stringify({ ...filters, sortBy, sortOrder, limit: itemsPerPage, offset: (currentPage - 1) * itemsPerPage });
   const loading = result.key !== key;
   const { data, error } = result;
@@ -71,6 +72,7 @@ export default function ListingsPage() {
         </div>
         <Pagination
           currentPage={currentPage}
+          // round up: 41 results at 20/page is 3 pages, the last one holding 1
           totalPages={Math.ceil(data.total / itemsPerPage)}
           onPageChange={changePage}
         />
