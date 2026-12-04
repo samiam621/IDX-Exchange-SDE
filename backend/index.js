@@ -1,8 +1,6 @@
-
-//connect health.js to index.js
 const express = require('express');
 const healthRoute = require('./routes/health');
-const propertiesRoute = require('./routes/properties')
+const propertiesRoute = require('./routes/properties');
 
 const app = express();
 
@@ -14,14 +12,18 @@ app.use((req, res, next) => {
 
     res.on('finish', () => {
         const duration = (performance.now() - startedAt).toFixed(1);
-        console.log(`${timestamp} ${req.method} ${req.originalUrl} ${res.statusCode} ${duration}ms`);
+        console.info(`${timestamp} ${req.method} ${req.originalUrl} ${res.statusCode} ${duration}ms`);
     });
 
     next();
 });
 
-app.use('/api', healthRoute) //tells Express "stick /api in front of every route defined inside healthRoute."
-//properties route
-app.use('/api/properties', propertiesRoute)
+app.use('/api', healthRoute);
+app.use('/api/properties', propertiesRoute);
 
-app.listen(5000, () => console.log('Server running on port 5000'));
+// only listen when run directly (npm start); tests import the app and drive it with supertest
+if (require.main === module) {
+    app.listen(5000, () => console.info('Server running on port 5000'));
+}
+
+module.exports = app;
