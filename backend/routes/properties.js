@@ -8,6 +8,8 @@ const pool = require('../config/db');
 const SORT_COLUMNS = ['L_SystemPrice', 'L_ListingDate', 'LM_Int2_3', 'L_Keyword2']; // price, date listed, sqft, beds
 const SORT_ORDERS = ['asc', 'desc'];
 
+// Returns a positive integer id, or null. The regex rejects "1.5", "-1", "1e3" and "abc"
+// before Number() can coerce them, and isSafeInteger rejects ids too long to compare exactly.
 function parsePropertyId(value) {
     if (!/^\d+$/.test(value)) {
         return null;
@@ -20,9 +22,9 @@ function parsePropertyId(value) {
 router.get('/', async(req,res)=>{
    
     try{
-        //query params: city, zipcode, minPrice, maxPrice, beds, baths
         const {city,zipcode,minPrice,maxPrice,beds,baths}=req.query;
-         // validate limit (default 20)
+        // validate everything before touching the DB, so a bad request costs no query.
+        // limit is capped at 100 so one request can't pull the whole table.
         let limit = 20;
         if (req.query.limit !== undefined) {
             const n = Number(req.query.limit);
@@ -66,6 +68,10 @@ router.get('/', async(req,res)=>{
         if (minPrice !== undefined && maxPrice !== undefined && Number(minPrice) > Number(maxPrice)) {
             return res.status(400).json({ error: 'minPrice cannot be greater than maxPrice' });
         }
+        // Build the WHERE from whichever filters were sent. Each filter adds a "column ? "
+        // fragment and pushes its value into params in the same order; mysql2 fills the ?s
+        // and escapes the values, so user input is never pasted into the SQL text.
+        // Price/beds/baths use >= / <= because the UI means "at least N beds", not exactly N.
         const conditions = [];
         const params = [];
 
@@ -95,13 +101,14 @@ router.get('/', async(req,res)=>{
         }
         const where = conditions.length ? 'WHERE ' + conditions.join(' AND ') : '';
     
+        // Two queries share the same WHERE: COUNT gives the total for the page count,
+        // the second fetches only this page. Destructuring: [rows][first row].total.
         const [[{total}]] = await pool.query(
         `SELECT COUNT(*) AS total FROM rets_property ${where}`, params
         )
 
-        //id  | L_ListingID | L_DisplayId | L_Address  | L_Keyword2 | LM_Dec_3 | LM_Int2_3 | L_SystemPrice |
-        //pulling the rows
         const [rows] = await pool.query(
+            // only the columns a listing card needs; the detail route returns SELECT *
             `SELECT id, L_Address, L_City, L_State, L_Zip, L_SystemPrice, L_Keyword2, LM_Dec_3, LM_Int2_3, L_Photos
             FROM rets_property
             ${where}
@@ -110,8 +117,6 @@ router.get('/', async(req,res)=>{
             [...params, limit, offset]
         );
 
-            ///api/properties?city=Irvine&minPrice=300000&beds=3&limit=20&offset=0
-            //ex. { "total": 87, "limit": 20, "offset": 0, "results": [...] }
             res.json({ total, limit, offset, "results": rows });
         }catch(err){
             console.error(err);
@@ -126,6 +131,8 @@ router.get('/:id/openhouses', async (req, res) => {
     }
 
     try {
+        // Open houses are keyed by the MLS listing id, not our row id, so look that up first.
+        // This also lets an unknown property return 404 instead of an empty list.
         const [properties] = await pool.query(
             'SELECT L_ListingID FROM rets_property WHERE id = ? LIMIT 1',
             [id]
@@ -135,6 +142,8 @@ router.get('/:id/openhouses', async (req, res) => {
             return res.status(404).json({ error: `Property with ID ${id} was not found` });
         }
 
+        // Date and start time live inside the all_data JSON text. JSON_VALID guards the sort
+        // so one malformed row sorts as NULL instead of failing the whole query.
         const [openhouses] = await pool.query(
             `SELECT *
             FROM rets_openhouse

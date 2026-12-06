@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { fetchOpenHouses, fetchPropertyDetail } from '../api/client';
-import { formatPrice } from '../utils';
+import { formatPrice } from '../utils/format';
 import PropertyImageGallery from '../components/PropertyImageGallery';
 import PropertyMap from '../components/PropertyMap';
 import OpenHouses from '../components/OpenHouses';

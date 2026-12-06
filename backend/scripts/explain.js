@@ -38,7 +38,7 @@ async function createIndexes() {
     const have = new Set(existing.map((r) => r.Key_name));
     for (const [name, cols] of Object.entries(INDEXES)) {
         if (have.has(name)) continue;
-        console.log(`creating ${name} (${cols.join(', ')}) ...`);
+        console.info(`creating ${name} (${cols.join(', ')}) ...`);
         await pool.query(`CREATE INDEX ${name} ON rets_property (${cols.join(', ')})`);
     }
 }
@@ -50,19 +50,19 @@ async function createIndexes() {
     // MySQL version and table size, for context
     const [[{ v }]] = await pool.query('SELECT VERSION() AS v');
     const [[{ n }]] = await pool.query('SELECT COUNT(*) AS n FROM rets_property');
-    console.log(`MySQL ${v}, rets_property rows: ${n}\n`);
+    console.info(`MySQL ${v}, rets_property rows: ${n}\n`);
 
     for (const [name, sql] of Object.entries(QUERIES)) {
         // EXPLAIN shows HOW MySQL will run the query (indexes used, rows scanned, sorting)
         const [plan] = await pool.query(`EXPLAIN ${sql}`, PARAMS);
-        console.log(`--- ${name} query ---`);
+        console.info(`--- ${name} query ---`);
         console.table(plan);
-        console.log(`median time: ${await median(sql)} ms\n`);
+        console.info(`median time: ${await median(sql)} ms\n`);
     }
 
     // list the indexes that exist now
     const [idx] = await pool.query('SHOW INDEX FROM rets_property');
-    console.log('indexes:', [...new Set(idx.map((r) => r.Key_name))].join(', '));
+    console.info('indexes:', [...new Set(idx.map((r) => r.Key_name))].join(', '));
     await pool.end();
 })().catch((err) => {
     console.error(err.message);

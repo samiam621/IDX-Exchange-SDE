@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import Pagination from '../../src/components/Pagination';
-import { getPageNumbers } from '../../src/components/pageNumbers';
+import { getPageNumbers } from '../../src/utils/pageNumbers';
 
 afterEach(cleanup);
 

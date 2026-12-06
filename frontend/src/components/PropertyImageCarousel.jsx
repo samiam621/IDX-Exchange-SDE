@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { parsePhotos } from '../utils';
+import { parsePhotos } from '../utils/format';
 
 // Photo carousel for a listing card: one photo at a time, arrows, "X / Y" counter
 export default function PropertyImageCarousel({ photos: raw, alt }) {
